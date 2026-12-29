@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laporan Gudang</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef1f4;--ink:#14213d;--muted:#5b6678;--line:#cfd6df;--accent:#ffc20e;--ok:#145c3a;--bad:#8f2226}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif}
+header{background:var(--ink);color:#fff;padding:14px 18px;display:flex;align-items:center;gap:14px;border-bottom:4px solid var(--accent)}
+header img{height:44px;max-width:120px;object-fit:contain;background:#fff;border-radius:6px;padding:4px}
+header h1{margin:0;font:700 28px/1.1 "Barlow Condensed",sans-serif}header p{margin:2px 0 0;color:#c5cddb;font-size:15px}
+main{max-width:1000px;margin:0 auto;padding:18px}
+section{background:#fff;border:1px solid var(--line);border-radius:8px;padding:18px;margin-bottom:14px}
+h2{margin:0 0 8px;font:700 22px "Barlow Condensed",sans-serif}
+label{display:block;font-weight:600;margin:12px 0 4px}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:6px;font:inherit;background:#fff;color:inherit}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid #2b6cff;outline-offset:2px}
+button{font:inherit;cursor:pointer}
+.btn{padding:12px 16px;border:2px solid var(--ink);border-radius:6px;background:#fff;color:var(--ink);font-weight:600}
+.btn.main{background:var(--ink);color:#fff}.btn.full{width:100%}.btn:disabled{opacity:.4;cursor:not-allowed}.btn.sm{padding:6px 12px;font-size:14px}
+.msg{margin-top:12px;padding:10px 12px;border-radius:6px}.ok{background:#e3f4ec;color:var(--ok)}.err{background:#f8e6e7;color:var(--bad)}
+.muted{color:var(--muted)}ul.cart{list-style:none;margin:8px 0 0;padding:0}
+ul.cart li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:6px;margin-bottom:8px}
+.rm{border:1px solid var(--line);background:#fff;border-radius:6px;width:36px;height:36px;font-size:20px;color:var(--bad)}
+.badge{display:inline-block;padding:2px 10px;border-radius:12px;font-size:13px;font-weight:600}.badge.ok{background:#e3f4ec;color:var(--ok)}.badge.warn{background:#fff4d6;color:#6b4a00}.badge.bad{background:#f8e6e7;color:var(--bad)}
+.card{border:1px solid var(--line);border-left:6px solid var(--accent);border-radius:8px;padding:14px 16px;margin-bottom:12px;background:#fff}
+.card.ok{border-left-color:#1e8e5a;background:#fff;color:inherit}.card.lewat{opacity:.55}.card.batal{opacity:.6;border-left-color:#c8373b}
+.card .h{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:4px}.card .h b{font:700 22px/1.2 "Barlow Condensed",sans-serif}
+.card .sub{color:var(--muted);font-size:15px}.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{background:#eef1f4;border:1px solid var(--line);border-radius:14px;padding:1px 10px;font-weight:600;font-size:14px}
+.row2{display:flex;gap:12px}.row2>div{flex:1;min-width:0}
+main{max-width:620px}.th{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}.th div{position:relative}.th img{width:96px;height:96px;object-fit:cover;border-radius:6px;border:1px solid var(--line)}
+.th button{position:absolute;top:-8px;right:-8px;width:26px;height:26px;border-radius:50%;border:0;background:var(--bad);color:#fff}</style>
+</head>
+<body>
+<header>
+  <img src="logo.png" alt="" onerror="this.remove()">
+  <div><h1>Laporan Gudang</h1><p>Laporkan barang rusak, minus, atau plus dari outlet.</p></div>
+</header>
+<main>
+<form id="f">
+  <section><h2>Data pelapor</h2>
+    <label for="nama">Nama pelapor</label><input id="nama" required maxlength="60" autocomplete="name">
+    <label for="outlet">Nomor outlet</label><select id="outlet" required></select></section>
+  <section><h2>Tambah SKU</h2>
+    <label for="jenis">Jenis masalah</label><select id="jenis"></select>
+    <label for="sku">Nomor SKU</label><input id="sku" maxlength="40" autocomplete="off" autocapitalize="characters" style="text-transform:uppercase">
+    <label for="qty">Jumlah</label><input id="qty" type="number" min="1" max="99999" inputmode="numeric" value="1">
+    <button type="button" class="btn full" id="add" style="margin-top:14px">+ Tambah ke daftar</button></section>
+  <section><h2>Daftar SKU</h2>
+    <p class="muted" id="empty">Belum ada SKU. Satu laporan boleh berisi lebih dari satu SKU.</p><ul class="cart" id="cart"></ul></section>
+  <section><h2>Foto bukti</h2>
+    <p class="muted">Wajib 1 sampai 3 foto: foto barang rusak, atau bukti barang minus atau plus.</p>
+    <input id="foto" type="file" accept="image/*" multiple><div class="th" id="th"></div></section>
+  <button class="btn main full" id="go" disabled>Kirim laporan</button>
+  <div id="msg" class="msg" hidden role="status"></div>
+</form>
+</main>
+<script src="config.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+const OUTLETS = Array.from({ length: 30 }, (_, i) => String(6001 + i));
+function opsi(sel, items, ph) { sel.innerHTML = ""; if (ph !== undefined) { const o = el("option", "", ph); o.value = ""; sel.appendChild(o); } items.forEach(v => { const o = el("option", "", v); o.value = v; sel.appendChild(o); }); }
+function say(id, t, c) { const m = $(id); m.textContent = t; m.className = "msg " + (c || ""); m.hidden = !t; }
+function tglPanjang(k) { const p = k.split("-").map(Number); return new Date(p[0], p[1] - 1, p[2]).toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" }); }
+function plus(k, n) { const p = k.split("-").map(Number); return new Date(Date.UTC(p[0], p[1] - 1, p[2] + n, 12)).toISOString().slice(0, 10); }
+const JENIS = ["Barang rusak (logistik)", "Barang minus (gudang)", "Barang plus (gudang)"];
+const MAX_FOTO = 3;
+let cart = [], fotos = [];
+opsi($("outlet"), OUTLETS, "Pilih outlet…"); opsi($("jenis"), JENIS);
+
+function kompres(file) { // foto dikecilkan dulu supaya upload cepat dan hemat kuota
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, 1280 / Math.max(img.naturalWidth, img.naturalHeight));
+      const c = document.createElement("canvas"); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url); res(c.toDataURL("image/jpeg", 0.72));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error("Foto tidak bisa dibaca. Coba foto lain.")); };
+    img.src = url;
+  });
+}
+function siap() { $("go").disabled = !(cart.length && fotos.length && $("nama").value.trim() && $("outlet").value); }
+function gambarDaftar() {
+  const ul = $("cart"); ul.innerHTML = "";
+  cart.forEach((it, i) => {
+    const li = el("li"); li.appendChild(el("span", "", it.jenis + " · " + it.sku + " — " + it.qty + " pcs"));
+    const b = el("button", "rm", "×"); b.type = "button"; b.setAttribute("aria-label", "Hapus"); b.onclick = () => { cart.splice(i, 1); gambarDaftar(); };
+    li.appendChild(b); ul.appendChild(li);
+  });
+  $("empty").hidden = cart.length > 0; siap();
+}
+function gambarFoto() {
+  const t = $("th"); t.innerHTML = "";
+  fotos.forEach((d, i) => { const w = el("div"); const im = el("img"); im.src = d; im.alt = "Foto bukti " + (i + 1); const b = el("button", "", "×"); b.type = "button"; b.setAttribute("aria-label", "Hapus foto"); b.onclick = () => { fotos.splice(i, 1); gambarFoto(); }; w.append(im, b); t.appendChild(w); });
+  siap();
+}
+function tambah() {
+  const sku = $("sku").value.trim().toUpperCase(), qty = Math.floor(Number($("qty").value)), jenis = $("jenis").value;
+  if (!sku) return say("msg", "Isi nomor SKU dulu.", "err");
+  if (!(qty >= 1)) return say("msg", "Jumlah minimal 1.", "err");
+  say("msg", "");
+  const ada = cart.find(x => x.sku === sku && x.jenis === jenis);
+  if (ada) ada.qty += qty; else cart.push({ jenis: jenis, sku: sku, qty: qty });
+  $("sku").value = ""; $("qty").value = "1"; $("sku").focus(); gambarDaftar();
+}
+$("add").onclick = tambah;
+[$("sku"), $("qty")].forEach(x => x.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); tambah(); } })); // Enter (juga dari scanner) menambah SKU
+$("nama").addEventListener("input", siap); $("outlet").addEventListener("change", siap);
+$("foto").onchange = async () => {
+  for (const f of Array.from($("foto").files)) {
+    if (fotos.length >= MAX_FOTO) { say("msg", "Maksimal " + MAX_FOTO + " foto.", "err"); break; }
+    try { fotos.push(await kompres(f)); } catch (e) { say("msg", e.message, "err"); }
+  }
+  $("foto").value = ""; gambarFoto();
+};
+$("f").onsubmit = async e => {
+  e.preventDefault();
+  if (API_URL.includes("PASTE_URL")) return say("msg", "URL Web App belum diisi di config.js.", "err");
+  $("go").disabled = true; say("msg", "Mengunggah laporan dan foto, mohon tunggu…", "ok");
+  try {
+    const r = await fetch(API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ app: "laporan", nama: $("nama").value.trim(), outlet: $("outlet").value, items: cart, fotos: fotos.map(d => d.split(",")[1]) }) });
+    const res = await r.json();
+    if (res.ok) { say("msg", "Berhasil! Laporan " + res.id + " (" + res.count + " SKU) tercatat.", "ok"); cart = []; fotos = []; $("f").reset(); gambarDaftar(); gambarFoto(); return; }
+    say("msg", res.error || "Laporan gagal dikirim.", "err");
+  } catch (err) { say("msg", "Tidak bisa terhubung ke server. Coba lagi.", "err"); }
+  siap();
+};
+gambarDaftar(); gambarFoto();
+</script>
+</body>
+</html>

@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Warehouse Center</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef1f4;--ink:#14213d;--muted:#5b6678;--line:#cfd6df;--accent:#ffc20e;--top:58px;--side:270px}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif}
+.top{position:fixed;inset:0 0 auto 0;height:var(--top);background:var(--ink);color:#fff;display:flex;align-items:center;gap:12px;padding:0 14px;border-bottom:4px solid var(--accent);z-index:30}
+.brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font:700 24px/1 "Barlow Condensed",sans-serif}
+.brand img{height:36px;max-width:110px;object-fit:contain;background:#fff;border-radius:5px;padding:3px}
+#burger{display:none;background:none;border:1px solid #4a5a7d;color:#fff;border-radius:6px;width:40px;height:36px;font-size:20px;cursor:pointer}
+#cur{color:#c5cddb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+.btn{color:#fff;border:1px solid #4a5a7d;border-radius:6px;padding:6px 12px;text-decoration:none;font-weight:600;font-size:14px;white-space:nowrap}
+.btn:hover{background:#22315a}
+.side{position:fixed;top:var(--top);left:0;bottom:0;width:var(--side);background:#fff;border-right:1px solid var(--line);overflow:auto;padding:14px;z-index:20}
+.side input{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:6px;font:inherit;margin-bottom:10px}
+.side h3,.home h3{margin:16px 0 6px;font:700 13px "Barlow",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.side a,.side .soon{display:block;padding:9px 10px;border-radius:6px;color:var(--ink);text-decoration:none;font-weight:500}
+.side a:hover{background:#f1f3f6}.side a.on{background:var(--accent);font-weight:600}
+.soon{color:#9aa3b2!important;cursor:default}
+details>summary{cursor:pointer;list-style:none}details>summary::-webkit-details-marker{display:none}
+details>summary h3{display:inline-block}
+details>summary::after{content:" ▾";color:var(--muted)}
+main{margin:var(--top) 0 0 var(--side);min-height:calc(100% - var(--top))}
+.home{padding:26px;max-width:1100px}
+.home h1{margin:0;font:700 40px/1.1 "Barlow Condensed",sans-serif}
+.home>p{color:var(--muted);margin:6px 0 4px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-top:8px}
+.tile{display:block;background:#fff;border:1px solid var(--line);border-left:6px solid var(--accent);border-radius:8px;padding:16px;color:var(--ink);text-decoration:none;min-height:104px}
+.tile:hover{box-shadow:0 3px 12px rgba(20,33,61,.14);transform:translateY(-1px)}
+.tile b{display:block;font:700 22px/1.15 "Barlow Condensed",sans-serif;margin-bottom:4px}
+.tile span{color:var(--muted);font-size:15px}
+.tile.soon{border-left-color:#cfd6df;opacity:.6}.tile.soon:hover{box-shadow:none;transform:none}
+.tile i{display:inline-block;margin-top:6px;font-style:normal;font-size:12px;background:#eef1f4;border-radius:10px;padding:1px 8px;color:var(--muted)}
+#frameWrap{position:relative;height:calc(100vh - var(--top));height:calc(100dvh - var(--top))}
+#frame{width:100%;height:100%;border:0;background:#fff;display:block}
+#loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted);background:var(--bg)}
+.none{color:var(--muted);padding:10px 0}
+@media (max-width:900px){
+  #burger{display:block}
+  .side{transform:translateX(-100%);transition:transform .2s;width:min(300px,86vw);box-shadow:4px 0 16px rgba(0,0,0,.2)}
+  body.open .side{transform:none}
+  main{margin-left:0}
+  .home{padding:18px}.home h1{font-size:34px}
+  #cur{display:none}
+}
+@media (prefers-reduced-motion:reduce){.side{transition:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <button id="burger" aria-label="Buka menu" aria-expanded="false">☰</button>
+  <a class="brand" href="#/" id="brand"><img src="logo.png" alt="" onerror="this.remove()"><span>Warehouse Center</span></a>
+  <span id="cur"></span>
+  <a id="full" class="btn" target="_blank" rel="noopener" hidden>Buka layar penuh ↗</a>
+</header>
+
+<nav class="side" id="side" aria-label="Menu fitur">
+  <input id="q" type="search" placeholder="Cari fitur…" aria-label="Cari fitur">
+  <a href="#/" id="navhome">Beranda</a>
+  <div id="menu"></div>
+</nav>
+
+<main>
+  <section class="home" id="home">
+    <h1>Warehouse Center</h1>
+    <p>Pilih fitur yang ingin dibuka. Klik sekali, langsung masuk.</p>
+    <div id="tiles"></div>
+  </section>
+  <div id="frameWrap" hidden>
+    <div id="loading">Memuat halaman…</div>
+    <iframe id="frame" title="Halaman fitur" allow="camera; geolocation"></iframe>
+  </div>
+</main>
+
+<script>
+// ===== DAFTAR MENU: ubah di sini untuk menambah, menghapus, atau mengganti halaman =====
+// href kosong ("") = tampil abu-abu "Segera tersedia". Isi dengan nama file atau alamat lengkap halaman kalau sudah siap.
+const MENU = [
+  { id: "request", grup: "Toko / Outlet", judul: "Request uniform, paper bag & kertas kasir", desk: "Request barang ke gudang. Stok dan request toko terlihat langsung.", href: "request.html" },
+  { id: "laporan", grup: "Toko / Outlet", judul: "Laporan gudang", desk: "Laporkan barang rusak, minus, atau plus lengkap dengan foto bukti.", href: "laporan.html" },
+  { id: "jadwal",  grup: "Pengiriman",    judul: "Jadwal pengiriman ke toko", desk: "Cek jadwal pengiriman untuk toko kamu, per toko atau per tanggal.", href: "jadwal.html" },
+  { id: "admin",   grup: "Admin",         judul: "Admin jadwal pengiriman", desk: "Kelola jadwal pengiriman ke toko. Perlu login.", href: "admin.html" },
+];
+const GRUP = ["Toko / Outlet", "Pengiriman", "Admin"]; // urutan tampil
+
+const $ = id => document.getElementById(id);
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+const cocok = (m, q) => !q || (m.judul + " " + m.desk + " " + m.grup).toLowerCase().includes(q);
+
+function build() {
+  const q = $("q").value.trim().toLowerCase();
+  const menu = $("menu"), tiles = $("tiles");
+  menu.innerHTML = ""; tiles.innerHTML = "";
+  let ada = 0;
+  GRUP.forEach(g => {
+    const items = MENU.filter(m => m.grup === g && cocok(m, q));
+    if (!items.length) return;
+    ada += items.length;
+    // sidebar
+    const sbox = g === "Admin" ? el("details") : el("div");
+    if (g === "Admin") { if (q || (aktif && items.some(m => m.id === aktif))) sbox.open = true; const sm = el("summary"); sm.appendChild(el("h3", "", g)); sbox.appendChild(sm); }
+    else sbox.appendChild(el("h3", "", g));
+    items.forEach(m => {
+      let a;
+      if (m.href) { a = el("a", m.id === aktif ? "on" : "", m.judul); a.href = "#/" + m.id; }
+      else { a = el("span", "soon", m.judul + " (segera)"); }
+      sbox.appendChild(a);
+    });
+    menu.appendChild(sbox);
+    // kartu di beranda
+    const tbox = g === "Admin" ? el("details") : el("div");
+    if (g === "Admin") { if (q) tbox.open = true; const sm = el("summary"); sm.appendChild(el("h3", "", "Admin")); tbox.appendChild(sm); }
+    else tbox.appendChild(el("h3", "", g));
+    const grid = el("div", "tiles");
+    items.forEach(m => {
+      const t = el(m.href ? "a" : "div", "tile" + (m.href ? "" : " soon"));
+      if (m.href) t.href = "#/" + m.id;
+      t.append(el("b", "", m.judul), el("span", "", m.desk));
+      if (!m.href) t.appendChild(el("i", "", "Segera tersedia"));
+      grid.appendChild(t);
+    });
+    tbox.appendChild(grid); tiles.appendChild(tbox);
+  });
+  if (!ada) { menu.appendChild(el("p", "none", "Tidak ada fitur yang cocok.")); tiles.appendChild(el("p", "none", "Tidak ada fitur yang cocok.")); }
+  $("navhome").className = aktif ? "" : "on";
+}
+
+let aktif = null;
+function tutupMenu() { document.body.classList.remove("open"); $("burger").setAttribute("aria-expanded", "false"); }
+
+function bukaItem(m) {
+  aktif = m.id;
+  $("home").hidden = true; $("frameWrap").hidden = false;
+  const f = $("frame");
+  if (f.dataset.id !== m.id) { f.dataset.id = m.id; $("loading").hidden = false; f.src = m.href; }
+  $("cur").textContent = m.judul; document.title = m.judul + " · Warehouse Center";
+  $("full").href = m.href; $("full").hidden = false;
+  build(); tutupMenu();
+}
+function tampilBeranda() {
+  aktif = null;
+  const f = $("frame");
+  if (f.dataset.id) { f.dataset.id = ""; f.src = "about:blank"; } // kosongkan supaya kamera atau lokasi di halaman sebelumnya berhenti
+  $("home").hidden = false; $("frameWrap").hidden = true; $("full").hidden = true;
+  $("cur").textContent = ""; document.title = "Warehouse Center";
+  build(); tutupMenu();
+}
+function rute() {
+  const id = (location.hash || "").replace(/^#\/?/, "");
+  const m = MENU.find(x => x.id === id && x.href);
+  if (m) bukaItem(m); else tampilBeranda();
+}
+
+$("frame").addEventListener("load", () => {
+  const f = $("frame");
+  if (!f.dataset.id) return;
+  $("loading").hidden = true;
+  try { // halaman satu situs: sembunyikan header bawaan halaman (judulnya sudah ada di bar atas portal)
+    const d = f.contentDocument;
+    if (d && d.head) { const s = d.createElement("style"); s.textContent = "header{display:none!important}"; d.head.appendChild(s); }
+  } catch (e) { /* halaman dari alamat lain: biarkan apa adanya */ }
+});
+$("q").addEventListener("input", build);
+$("burger").addEventListener("click", () => {
+  const buka = !document.body.classList.contains("open");
+  document.body.classList.toggle("open", buka); $("burger").setAttribute("aria-expanded", String(buka));
+});
+window.addEventListener("hashchange", rute);
+rute();
+</script>
+</body>
+</html>

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jadwal Pengiriman ke Toko</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef1f4;--ink:#14213d;--muted:#5b6678;--line:#cfd6df;--accent:#ffc20e;--ok:#145c3a;--bad:#8f2226}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif}
+header{background:var(--ink);color:#fff;padding:14px 18px;display:flex;align-items:center;gap:14px;border-bottom:4px solid var(--accent)}
+header img{height:44px;max-width:120px;object-fit:contain;background:#fff;border-radius:6px;padding:4px}
+header h1{margin:0;font:700 28px/1.1 "Barlow Condensed",sans-serif}header p{margin:2px 0 0;color:#c5cddb;font-size:15px}
+main{max-width:1000px;margin:0 auto;padding:18px}
+section{background:#fff;border:1px solid var(--line);border-radius:8px;padding:18px;margin-bottom:14px}
+h2{margin:0 0 8px;font:700 22px "Barlow Condensed",sans-serif}
+label{display:block;font-weight:600;margin:12px 0 4px}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:6px;font:inherit;background:#fff;color:inherit}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid #2b6cff;outline-offset:2px}
+button{font:inherit;cursor:pointer}
+.btn{padding:12px 16px;border:2px solid var(--ink);border-radius:6px;background:#fff;color:var(--ink);font-weight:600}
+.btn.main{background:var(--ink);color:#fff}.btn.full{width:100%}.btn:disabled{opacity:.4;cursor:not-allowed}.btn.sm{padding:6px 12px;font-size:14px}
+.msg{margin-top:12px;padding:10px 12px;border-radius:6px}.ok{background:#e3f4ec;color:var(--ok)}.err{background:#f8e6e7;color:var(--bad)}
+.muted{color:var(--muted)}ul.cart{list-style:none;margin:8px 0 0;padding:0}
+ul.cart li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:6px;margin-bottom:8px}
+.rm{border:1px solid var(--line);background:#fff;border-radius:6px;width:36px;height:36px;font-size:20px;color:var(--bad)}
+.badge{display:inline-block;padding:2px 10px;border-radius:12px;font-size:13px;font-weight:600}.badge.ok{background:#e3f4ec;color:var(--ok)}.badge.warn{background:#fff4d6;color:#6b4a00}.badge.bad{background:#f8e6e7;color:var(--bad)}
+.card{border:1px solid var(--line);border-left:6px solid var(--accent);border-radius:8px;padding:14px 16px;margin-bottom:12px;background:#fff}
+.card.ok{border-left-color:#1e8e5a;background:#fff;color:inherit}.card.lewat{opacity:.55}.card.batal{opacity:.6;border-left-color:#c8373b}
+.card .h{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:4px}.card .h b{font:700 22px/1.2 "Barlow Condensed",sans-serif}
+.card .sub{color:var(--muted);font-size:15px}.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{background:#eef1f4;border:1px solid var(--line);border-radius:14px;padding:1px 10px;font-weight:600;font-size:14px}
+.row2{display:flex;gap:12px}.row2>div{flex:1;min-width:0}
+.tabs{display:flex;gap:8px;margin-bottom:12px}.tab{flex:1;padding:12px;border:2px solid var(--ink);background:#fff;border-radius:6px;font-weight:600}.tab.on{background:var(--ink);color:#fff}
+.note{background:#fff4d6;color:#6b4a00;border-radius:6px;padding:10px 12px;margin-bottom:14px;font-size:15px}main{max-width:760px}</style>
+</head>
+<body>
+<header>
+  <img src="logo.png" alt="" onerror="this.remove()">
+  <div><h1>Jadwal Pengiriman ke Toko</h1><p>Cek jadwal pengiriman untuk toko kamu.</p></div>
+</header>
+<main>
+  <div class="note">Tanggal <b>Estimasi</b> bisa berubah sewaktu-waktu. Tanggal yang sudah <b>Confirmed</b> sudah pasti.</div>
+  <div class="tabs"><button class="tab on" id="tToko">Cek per toko</button><button class="tab" id="tTgl">Cek per tanggal</button></div>
+  <section id="pToko"><label for="toko" style="margin-top:0">Nomor toko</label><select id="toko"></select></section>
+  <section id="pTgl" hidden><label for="tgl" style="margin-top:0">Tanggal pengiriman</label>
+    <div class="row2"><button class="btn sm" id="prev" style="flex:0 0 auto">‹ Sebelumnya</button><input id="tgl" type="date"><button class="btn sm" id="next" style="flex:0 0 auto">Berikutnya ›</button></div></section>
+  <div id="hasil"></div>
+  <div id="msg" class="msg" hidden></div>
+</main>
+<script src="config.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+const OUTLETS = Array.from({ length: 30 }, (_, i) => String(6001 + i));
+function opsi(sel, items, ph) { sel.innerHTML = ""; if (ph !== undefined) { const o = el("option", "", ph); o.value = ""; sel.appendChild(o); } items.forEach(v => { const o = el("option", "", v); o.value = v; sel.appendChild(o); }); }
+function say(id, t, c) { const m = $(id); m.textContent = t; m.className = "msg " + (c || ""); m.hidden = !t; }
+function tglPanjang(k) { const p = k.split("-").map(Number); return new Date(p[0], p[1] - 1, p[2]).toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" }); }
+function plus(k, n) { const p = k.split("-").map(Number); return new Date(Date.UTC(p[0], p[1] - 1, p[2] + n, 12)).toISOString().slice(0, 10); }
+let data = null, mode = "toko";
+opsi($("toko"), OUTLETS, "Pilih nomor toko…");
+try { $("toko").value = localStorage.getItem("tokoTerakhir") || ""; } catch (e) {}
+
+function kartu(g, lewat) {
+  const base = g.conf || g.est, c = el("div", "card" + (g.status === "Confirmed" ? " ok" : "") + (lewat ? " lewat" : ""));
+  const h = el("div", "h"); h.appendChild(el("b", "", tglPanjang(base)));
+  h.appendChild(el("span", "badge " + (g.status === "Confirmed" ? "ok" : "warn"), g.status === "Confirmed" ? "Confirmed" : "Estimasi, tanggal bisa berubah"));
+  c.appendChild(h);
+  c.appendChild(el("div", "", "Vendor logistik: " + g.vendor));
+  if (g.status === "Confirmed" && g.est && g.est !== g.conf) c.appendChild(el("div", "sub", "Dijadwalkan ulang dari " + tglPanjang(g.est)));
+  const sama = g.lamaMin === g.lamaMax;
+  c.appendChild(el("div", "", "Estimasi lama kirim " + (sama ? g.lamaMin + " hari" : g.lamaMin + "-" + g.lamaMax + " hari") + ", perkiraan tiba " + (sama ? tglPanjang(g.tibaMin) : tglPanjang(g.tibaMin) + " sampai " + tglPanjang(g.tibaMax))));
+  if (g.toko && g.toko.length) { const ch = el("div", "chips"); g.toko.forEach(t => ch.appendChild(el("span", "chip", t))); c.appendChild(ch); }
+  if (g.catatan) c.appendChild(el("div", "sub", "Catatan: " + g.catatan));
+  if (lewat) c.appendChild(el("div", "sub", "Tanggal ini sudah lewat."));
+  return c;
+}
+function gambar() {
+  const box = $("hasil"); box.innerHTML = ""; if (!data) return;
+  const hariIni = data.today;
+  if (mode === "toko") {
+    const t = $("toko").value;
+    if (!t) { box.appendChild(el("p", "muted", "Pilih nomor toko untuk melihat jadwalnya.")); return; }
+    const list = data.jadwal.filter(x => x.toko === t).sort((a, b) => (a.conf || a.est).localeCompare(b.conf || b.est));
+    if (!list.length) { box.appendChild(el("p", "muted", "Belum ada jadwal pengiriman untuk toko " + t + ".")); return; }
+    box.appendChild(el("p", "muted", list.length + " jadwal untuk toko " + t + ":"));
+    list.forEach(x => box.appendChild(kartu({ est: x.est, conf: x.conf, status: x.status, vendor: x.vendor, lamaMin: x.lamaMin, lamaMax: x.lamaMax, tibaMin: x.tibaMin, tibaMax: x.tibaMax, catatan: x.catatan }, (x.conf || x.est) < hariIni)));
+  } else {
+    const d = $("tgl").value;
+    if (!d) { box.appendChild(el("p", "muted", "Pilih tanggal.")); return; }
+    const grup = {}, urut = [];
+    data.jadwal.filter(x => (x.conf || x.est) === d).forEach(x => { if (!grup[x.id]) { grup[x.id] = Object.assign({}, x, { toko: [] }); urut.push(x.id); } grup[x.id].toko.push(x.toko); });
+    if (!urut.length) { box.appendChild(el("p", "muted", "Tidak ada pengiriman terjadwal pada " + tglPanjang(d) + ".")); return; }
+    box.appendChild(el("p", "muted", urut.length + " pengiriman pada " + tglPanjang(d) + ":"));
+    urut.forEach(id => { grup[id].toko.sort(); box.appendChild(kartu(grup[id], d < hariIni)); });
+  }
+}
+function ganti(m) { mode = m; $("tToko").className = "tab" + (m === "toko" ? " on" : ""); $("tTgl").className = "tab" + (m === "tgl" ? " on" : ""); $("pToko").hidden = m !== "toko"; $("pTgl").hidden = m !== "tgl"; gambar(); }
+$("tToko").onclick = () => ganti("toko"); $("tTgl").onclick = () => ganti("tgl");
+$("toko").onchange = () => { try { localStorage.setItem("tokoTerakhir", $("toko").value); } catch (e) {} gambar(); };
+$("tgl").onchange = gambar;
+$("prev").onclick = () => { if ($("tgl").value) { $("tgl").value = plus($("tgl").value, -1); gambar(); } };
+$("next").onclick = () => { if ($("tgl").value) { $("tgl").value = plus($("tgl").value, 1); gambar(); } };
+
+async function muat() {
+  if (API_URL.includes("PASTE_URL")) return say("msg", "URL Web App belum diisi di config.js.", "err");
+  say("msg", "Memuat jadwal…", "ok");
+  try {
+    const res = await (await fetch(API_URL + "?app=jadwal&t=" + Date.now())).json();
+    if (!res.ok) return say("msg", res.error || "Jadwal tidak bisa dimuat.", "err");
+    data = res; if (!$("tgl").value) $("tgl").value = res.today; say("msg", ""); gambar();
+  } catch (e) { say("msg", "Tidak bisa terhubung ke server. Muat ulang halaman.", "err"); }
+}
+muat();
+</script>
+</body>
+</html>
