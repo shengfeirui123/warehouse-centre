@@ -34,6 +34,7 @@ ul.cart li{display:flex;align-items:center;justify-content:space-between;gap:10p
 .row2{display:flex;gap:12px}.row2>div{flex:1;min-width:0}
 main{max-width:620px}.th{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}.th div{position:relative}.th img{width:96px;height:96px;object-fit:cover;border-radius:6px;border:1px solid var(--line)}
 .th button{position:absolute;top:-8px;right:-8px;width:26px;height:26px;border-radius:50%;border:0;background:var(--bad);color:#fff}</style>
+<script src="i18n.js"></script>
 </head>
 <body>
 <header>
@@ -66,7 +67,7 @@ function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.
 const OUTLETS = Array.from({ length: 30 }, (_, i) => String(6001 + i));
 function opsi(sel, items, ph) { sel.innerHTML = ""; if (ph !== undefined) { const o = el("option", "", ph); o.value = ""; sel.appendChild(o); } items.forEach(v => { const o = el("option", "", v); o.value = v; sel.appendChild(o); }); }
 function say(id, t, c) { const m = $(id); m.textContent = t; m.className = "msg " + (c || ""); m.hidden = !t; }
-function tglPanjang(k) { const p = k.split("-").map(Number); return new Date(p[0], p[1] - 1, p[2]).toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" }); }
+function tglPanjang(k) { const p = k.split("-").map(Number); return new Date(p[0], p[1] - 1, p[2]).toLocaleDateString((window.WC_LOC || "id-ID"), { weekday: "long", day: "numeric", month: "long", year: "numeric" }); }
 function plus(k, n) { const p = k.split("-").map(Number); return new Date(Date.UTC(p[0], p[1] - 1, p[2] + n, 12)).toISOString().slice(0, 10); }
 const JENIS = ["Barang rusak (logistik)", "Barang minus (gudang)", "Barang plus (gudang)"];
 const MAX_FOTO = 3;

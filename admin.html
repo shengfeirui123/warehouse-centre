@@ -37,6 +37,7 @@ main{max-width:1100px}.grid{display:grid;grid-template-columns:minmax(0,420px) m
 .tg{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:6px}.cb{display:flex;align-items:center;gap:4px;margin:0;font-weight:500;border:1px solid var(--line);border-radius:6px;padding:4px 6px;font-size:14px}.cb input{width:auto;margin:0}
 .bar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}.acts{display:flex;gap:8px;margin-top:10px}
 #login{max-width:380px;margin:0 auto}</style>
+<script src="i18n.js"></script>
 </head>
 <body>
 <header>
@@ -81,7 +82,7 @@ function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.
 const OUTLETS = Array.from({ length: 30 }, (_, i) => String(6001 + i));
 function opsi(sel, items, ph) { sel.innerHTML = ""; if (ph !== undefined) { const o = el("option", "", ph); o.value = ""; sel.appendChild(o); } items.forEach(v => { const o = el("option", "", v); o.value = v; sel.appendChild(o); }); }
 function say(id, t, c) { const m = $(id); m.textContent = t; m.className = "msg " + (c || ""); m.hidden = !t; }
-function tglPanjang(k) { const p = k.split("-").map(Number); return new Date(p[0], p[1] - 1, p[2]).toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" }); }
+function tglPanjang(k) { const p = k.split("-").map(Number); return new Date(p[0], p[1] - 1, p[2]).toLocaleDateString((window.WC_LOC || "id-ID"), { weekday: "long", day: "numeric", month: "long", year: "numeric" }); }
 function plus(k, n) { const p = k.split("-").map(Number); return new Date(Date.UTC(p[0], p[1] - 1, p[2] + n, 12)).toISOString().slice(0, 10); }
 let token = "", nama = "", jadwal = [], today = "", cbs = [];
 try { token = sessionStorage.getItem("wc_token") || ""; nama = sessionStorage.getItem("wc_nama") || ""; } catch (e) {}
@@ -128,7 +129,7 @@ function kartu(b) {
     const a = el("div", "acts"), e1 = el("button", "btn sm", "Ubah"), e2 = el("button", "btn sm", "Batalkan");
     e1.type = e2.type = "button"; e1.onclick = () => ubah(b);
     e2.onclick = async () => {
-      if (!window.confirm("Batalkan seluruh pengiriman ini (" + b.toko.length + " toko)?")) return;
+      if (!window.confirm(window.wcT("Batalkan seluruh pengiriman ini (" + b.toko.length + " toko)?"))) return;
       const res = await api({ action: "jadwal_batal", id: b.id });
       if (res.ok) { await muat(); } else say("lmsg2", res.error || "Gagal membatalkan.", "err");
     };
