@@ -21,7 +21,7 @@
   if (L !== "zh") return;
 
   var D = {
-"Warehouse Center": "仓库中心",
+"Warehouse Center": "仓储中心",
 "Buka layar penuh ↗": "全屏打开 ↗",
 "Beranda": "首页",
 "Pilih fitur yang ingin dibuka. Klik sekali, langsung masuk.": "请选择要打开的功能,点击一次即可直接进入。",
